@@ -66,6 +66,11 @@ bahwa target aksesibilitas telah tercapai.
 - Data contoh atau jurnal yang dipublikasikan ditampilkan sebagai data nyata
   dari katalog publik; jangan mengganti data dengan angka, indeksasi, DOI,
   ISSN, atau afiliasi fiktif untuk mempercantik tampilan.
+- Halaman 404 dan 500 memakai header dan footer situs, bukan layar bawaan
+  framework. Halaman 404 menyediakan pencarian jurnal dan dua jalur keluar;
+  halaman 500 menampilkan tombol coba lagi, tautan ke direktori jurnal, dan
+  kode `digest` dari server sebagai rujukan dukungan. Keduanya tidak pernah
+  menampilkan pesan internal, query, atau nama tabel.
 - Target WCAG 2.2 AA belum diaudit. Kontras, keyboard, pembaca layar, zoom, dan
   perangkat bergerak tetap perlu diuji pada iterasi UI berikutnya.
 
