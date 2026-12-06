@@ -44,3 +44,33 @@
 Runtime web menggunakan `DATABASE_URL`. `DIRECT_DATABASE_URL` hanya untuk
 migrasi/tooling agar koneksi serverless tidak diam-diam memakai koneksi langsung
 yang disediakan untuk DDL.
+
+## 6. Runtime connection
+
+Opsi koneksi diturunkan dari URL, bukan diingat per environment
+(`src/server/db/connection-options.ts`):
+
+- **TLS.** Host non-lokal memakai TLS dengan verifikasi sertifikat. Supabase dan
+  provider terkelola lain menolak koneksi plaintext, dan kegagalannya muncul
+  sebagai error driver yang tidak menyebut penyebabnya. Host lokal
+  (`localhost`, `127.0.0.1`, `::1`) tetap plaintext. Jika URL memuat `sslmode`
+  secara eksplisit, nilai itu yang dipakai.
+- **Transaction pooler.** Supavisor pada port `6543` tidak mendukung named
+  prepared statement, sehingga `prepare` dimatikan otomatis untuk port tersebut.
+  Migrasi tetap memakai koneksi langsung pada port `5432`.
+- **IPv4.** Host langsung Supabase (`db.<project-ref>.supabase.co`) hanya
+  menerbitkan record AAAA. Runtime serverless yang hanya punya IPv4, seperti
+  Vercel, tidak dapat menjangkaunya; gejalanya `ENOTFOUND`/`EAI_AGAIN` lalu
+  halaman 500 tanpa penjelasan. Karena itu runtime web wajib memakai host
+  pooler.
+
+Kegagalan koneksi diklasifikasikan menjadi kode stabil di
+`src/server/db/diagnostics.ts` (`DB_UNREACHABLE`, `DB_AUTH_FAILED`,
+`DB_NOT_FOUND`, `DB_SCHEMA_MISSING`, `DB_UNAVAILABLE`, `DB_QUERY_FAILED`).
+Kode ini tidak pernah memuat host, kredensial, atau pesan driver.
+
+`GET /api/health` memakai klasifikasi yang sama untuk memeriksa storage dari
+runtime yang sedang berjalan. Endpoint ini menjawab pertanyaan yang tidak bisa
+dijawab halaman 500: apakah runtime dapat menjangkau database, dan kelas
+kegagalan apa yang terjadi. Lihat `API_CONTRACTS.md`.
+

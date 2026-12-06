@@ -133,4 +133,22 @@ the transaction causes a conflict, preventing a decision or audit event with
 stale state. The editor remains responsible for the academic decision; review
 recommendations do not automatically determine it.
 
-**Last reviewed:** 2026-11-19
+## 11. Runtime health endpoint
+
+`GET /api/health` melaporkan apakah deployment yang sedang berjalan dapat
+menjangkau database-nya. Endpoint ini tidak memerlukan autentikasi dan tidak
+mengembalikan host, kredensial, pesan driver, atau detail skema.
+
+| Kondisi | Status | Body |
+|---|---|---|
+| Storage siap | 200 | `{ "status": "ok", "database": "ready", "checkedAt": "…" }` |
+| Storage gagal | 503 | `{ "status": "degraded", "database": "unreachable", "code": "DB_UNREACHABLE", "checkedAt": "…" }` |
+
+Nilai `database` adalah salah satu dari `ready`, `unconfigured`, `unreachable`,
+`auth_failed`, `not_found`, `schema_missing`, `unavailable`, atau
+`query_failed`. Probe menjalankan `select to_regclass('public.journal')`
+sehingga database yang terjangkau tetapi belum dimigrasi dilaporkan sebagai
+`schema_missing`, bukan `ready`. Semua respons memakai `cache-control:
+no-store`.
+
+**Last reviewed:** 2026-12-06
